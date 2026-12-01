@@ -5,6 +5,15 @@ own `CHANGELOG.md`, which moved with them to
 [osrs-tracker-packages](https://github.com/osrs-tracker/osrs-tracker-packages) on 2026-10-18. Housekeeping (tooling, CI)
 is logged on purpose, because sessions read this as the repo's history; doc-only changes are not.
 
+## 2026-12-01
+
+- `minimatch` moves to 11.0.10 for GHSA-cf2h-pxjq-68xw and `glob` to 14.0.7 for GHSA-qxr8-q827-836c (both dev-only DoS,
+  reached through `bestzip`, which zips each Lambda for a deploy). The `overrides` from 2026-11-01 stay, with their
+  floors raised to the fixed releases (`glob` ^14.0.6, `minimatch` ^11.0.7): no parent release accepts the fixes, since
+  `bestzip` 4.0.4 still asks for glob 13, which has no fixed release, and `archiver` 8.0.0 for `readdir-glob` 3, which
+  asks for minimatch 10. Dependabot's own update failed because the lockfile held minimatch at 11.0.3. Nothing is
+  deployed: the bundles don't contain either package.
+
 ## 2026-11-23
 
 - The four Lambdas and CI move to Node 26 LTS (`nodejs26.x`, GA on Lambda; osrs-tracker/osrs-tracker-aws#180):
