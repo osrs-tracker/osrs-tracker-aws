@@ -12,6 +12,12 @@ is logged on purpose, because sessions read this as the repo's history; doc-only
   reaches the dead queue and its alarm. The alert reported retries that then succeeded: in the 7 days to 2026-12-02 the
   hiscores answered 480 requests with HTTP 502, mostly in the 00:00 UTC run, 19 invocations threw, none reached the dead
   queue and no player was given up on. Deployed as version 57, commit 394fd9b.
+- The alarm `osrs-tracker_process-players-errors` fires at 3 or more errors in an hour instead of 1 (changed live by the
+  maintainer), and its description says so and adds emptying the dead queue. An event that uses up its three attempts
+  makes 3 errors; one or two are throws that Lambda's retry then recovered. Over the 30 days before, that is 3 alarms
+  instead of 10: the two events that reached the dead queue (2026-11-18 and 2026-11-24) and the night of 2026-11-27 with
+  11 errors. The second dead event never raised the dead queue's alarm, which was still in `ALARM` from the first
+  because the queue wasn't emptied; `INFRA.md` now says to empty it every time. `infra/aws-settings.json` updated.
 
 ## 2026-12-01
 

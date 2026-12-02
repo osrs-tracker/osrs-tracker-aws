@@ -144,13 +144,19 @@ Each function has an alarm `osrs-tracker_<function>-errors` on its `AWS/Lambda` 
 breaching) that notifies the SNS topic `osrs-tracker-alerts` on going into `ALARM` and back to `OK`. It catches what the
 Discord alerts can't: an error before a handler runs (the env check at cold start), and a timeout or out-of-memory. The
 period matches the function's schedule (record-player-count 10 minutes, the others an hour), so the alarm stays in
-`ALARM` until a period passes without errors and notifies once per failure, also when Lambda retries a failing
-process-players event.
+`ALARM` until a period passes without errors and notifies once per failure.
+
+process-players' alarm is the exception, at sum ≥ 3 since 2026-12-02: one or two errors an hour are events that threw on
+hiscore 502s and that Lambda's retry then scraped (7 of the 10 hours with errors in the 30 days before), while an event
+that uses up its three attempts makes 3 errors within about 3 minutes. So it fires for an event that reached the dead
+queue, or for a bad night on the hiscores (11 errors in the 00:00 UTC hour of 2026-11-27).
 
 `osrs-tracker_process-players-failed-events` watches process-players' on-failure destination: the `AWS/SQS`
 `ApproximateNumberOfMessagesVisible` of `osrs-tracker_players-to-scrape-dead`, 1 or more (maximum over 5 minutes,
 missing data not breaching), also on the topic, going into `ALARM` and back to `OK`. It stays in `ALARM` until the queue
-is emptied (see "Schedules and async invokes"), so one alert per batch of failed events.
+is emptied (see "Schedules and async invokes"), so one alert per batch of failed events. Empty it every time: while it
+holds a message the alarm can't fire again, and a message stays 7 days (an event from 2026-11-18 hid one from
+2026-11-24, which only the errors alarm reported).
 
 The scrape results have three alarms, also on the topic, going into `ALARM` and back to `OK`, with missing data not
 breaching. They're on AWS so they fire while the cluster, and its own alerting, is down:
