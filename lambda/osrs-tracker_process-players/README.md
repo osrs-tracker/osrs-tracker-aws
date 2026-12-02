@@ -12,9 +12,9 @@ not on the hiscores, the scrape time and the offset. It has no database: the ing
   offset and table and `retry` counted up, at most 3 times; after that they're reported on Discord.
 - **It throws**, so Lambda retries the event twice before the on-failure destination
   ([INFRA.md](../../.claude/skills/osrs-tracker-aws/INFRA.md)), in two cases: every fetch in the run failed (nothing to
-  send; reported on Discord too for a requeued event), or the queue didn't take the message. The retry scrapes the event
-  again, and the ingester skips an entry it already stored. Once the message is sent it never throws, since a retry
-  would requeue the failed players a second time: a retry that can't be queued is reported on Discord instead.
+  send), or the queue didn't take the message. The retry scrapes the event again, and the ingester skips an entry it
+  already stored. Once the message is sent it never throws, since a retry would requeue the failed players a second
+  time: a retry that can't be queued is reported on Discord instead.
 - **Not found** (HTTP 404/400) is skipped without retry and sent in the message's `notFound`. After 7 days off the
   hiscores the ingester moves the player's `scrapingOffsets` to `pausedScrapingOffsets`, so they're no longer queued,
   and reports it on Discord. The API restores them on the next lookup (see the pause/resume contract in
