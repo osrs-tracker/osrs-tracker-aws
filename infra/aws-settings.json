@@ -54,7 +54,7 @@
       ],
       "comparison": "GreaterThanOrEqualToThreshold",
       "datapointsToAlarm": null,
-      "description": "Failed (error, timeout or out of memory): read its latest log stream",
+      "description": "Failed 3 or more times in an hour (error, timeout or out of memory): read its latest log stream and empty the dead queue",
       "dimensions": {
         "FunctionName": "osrs-tracker_process-players"
       },
@@ -67,7 +67,7 @@
       ],
       "periodSeconds": 3600,
       "statistic": "Sum",
-      "threshold": 1.0,
+      "threshold": 3.0,
       "treatMissingData": "notBreaching"
     },
     "osrs-tracker_process-players-failed-events": {
