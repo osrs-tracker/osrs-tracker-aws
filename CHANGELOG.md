@@ -5,6 +5,14 @@ own `CHANGELOG.md`, which moved with them to
 [osrs-tracker-packages](https://github.com/osrs-tracker/osrs-tracker-packages) on 2026-10-18. Housekeeping (tooling, CI)
 is logged on purpose, because sessions read this as the repo's history; doc-only changes are not.
 
+## 2026-12-02
+
+- process-players no longer sends the `No players were updated` Discord alert when every fetch in a requeued event
+  fails. It still throws, so Lambda retries the event 1 and 2 minutes later, and an event whose retries all fail still
+  reaches the dead queue and its alarm. The alert reported retries that then succeeded: in the 7 days to 2026-12-02 the
+  hiscores answered 480 requests with HTTP 502, mostly in the 00:00 UTC run, 19 invocations threw, none reached the dead
+  queue and no player was given up on. Not deployed yet.
+
 ## 2026-12-01
 
 - `minimatch` moves to 11.0.10 for GHSA-cf2h-pxjq-68xw and `glob` to 14.0.7 for GHSA-qxr8-q827-836c (both dev-only DoS,

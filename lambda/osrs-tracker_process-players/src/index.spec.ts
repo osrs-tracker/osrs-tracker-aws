@@ -119,11 +119,11 @@ describe('handler', () => {
       expect(alerts()).toEqual([]);
     });
 
-    it('alerts before throwing on a requeued event', async () => {
+    it('throws without an alert on a requeued event: the dead queue alarm reports retries that all fail', async () => {
       hiscores({ alice: failed });
 
       await expect(handler({ usernames: ['alice'], scrapingOffset: 0, retry: 1 }, context)).rejects.toThrow();
-      expect(alerts()).toEqual([{ title: 'No players were updated', players: ['alice'] }]);
+      expect(alerts()).toEqual([]);
     });
 
     it("throws SQS's error, without requeueing, when the queue doesn't take the message", async () => {
