@@ -3,7 +3,7 @@ import { discordAlertNeverRejects } from '@lambda/shared/discord-alert';
 import { env } from '../env';
 
 /**
- * Sends a Discord alert listing the players. Never rejects: most alerts are sent after the scrape results, where a throw
+ * Sends a Discord alert listing the players. Never rejects: the alerts are sent after the scrape results, where a throw
  * would make Lambda retry the event and requeue its failed players a second time, so a failed alert is only logged.
  */
 export async function discordAlert(title: string, players: string[], context: Context, summary = 'Failed to update') {
