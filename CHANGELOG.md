@@ -11,7 +11,7 @@ is logged on purpose, because sessions read this as the repo's history; doc-only
   fails. It still throws, so Lambda retries the event 1 and 2 minutes later, and an event whose retries all fail still
   reaches the dead queue and its alarm. The alert reported retries that then succeeded: in the 7 days to 2026-12-02 the
   hiscores answered 480 requests with HTTP 502, mostly in the 00:00 UTC run, 19 invocations threw, none reached the dead
-  queue and no player was given up on. Not deployed yet.
+  queue and no player was given up on. Deployed as version 57, commit 394fd9b.
 
 ## 2026-12-01
 
