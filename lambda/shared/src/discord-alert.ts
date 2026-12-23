@@ -36,9 +36,9 @@ export interface DiscordAlertOptions {
 
 /**
  * Sends a red Discord alert to `webhookUrl`, linking to this invocation's logs and the function's monitoring tab (see
- * `options` for an alert about another function). Rejects when the alert didn't arrive: a
- * non-2xx response (a revoked webhook, rate limiting) or a failed or timed-out (5 s) request. A description over Discord's limit is truncated. Code that must not throw,
- * such as process-players after its send, uses `discordAlertNeverRejects` instead.
+ * `options` for an alert about another function). Rejects when the alert didn't arrive: a non-2xx response (a revoked
+ * webhook, rate limiting) or a failed or timed-out (5 s) request. A description over Discord's limit is truncated. Code
+ * that must not throw, such as process-players after its send, uses `discordAlertNeverRejects` instead.
  */
 export async function discordAlert(
   webhookUrl: string,
