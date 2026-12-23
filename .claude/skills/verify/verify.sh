@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Runs the verify checks for the Lambdas a change touches, plus the root Prettier, knip and jscpd checks, all at once
-# (none waits for or stops at another's failure). Then prints each failed check's log and a summary line per check.
-# Exits 1 when any check failed. Run from the checkout's root.
+# Runs the verify checks for the Lambdas a change touches, plus the root checks (Prettier, knip, jscpd, ShellCheck), all
+# at once (none waits for or stops at another's failure). Then prints each failed check's log and a summary line per
+# check. Exits 1 when any check failed. Run from the checkout's root.
 #
 #   verify.sh                 checks what `git diff --cached` touches (before a commit)
 #   verify.sh --all-changes   adds unstaged changes (verifying without a commit)
@@ -49,10 +49,12 @@ for lambda in "${lambdas[@]}"; do
   fi
 done
 
-# A worktree has no node_modules of its own, and would otherwise resolve the main checkout's (with its workspace links)
-if [ ! -d node_modules ]; then
+# A worktree has no node_modules of its own, and would otherwise resolve the main checkout's (with its workspace links).
+# npm writes .package-lock.json at the end of an install, so this also installs after an interrupted one, or when the
+# folder holds only a tool's cache
+if [ ! -f node_modules/.package-lock.json ]; then
   echo "npm ci"
-  npm ci --no-audit --no-fund >/dev/null 2>&1 || { echo "npm ci failed"; exit 1; }
+  npm ci --no-audit --no-fund >/dev/null || { echo "npm ci failed"; exit 1; }
 fi
 
 out=$(mktemp -d)

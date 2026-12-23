@@ -10,7 +10,7 @@ input=$(cat)
 # --flags.
 cmd=$(jq -r '.tool_input.command // empty' <<<"$input")
 opt='[[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+|--[^[:space:]]+)'
-push_re="(^|[;&|(]|[[:space:]])git(${opt})*[[:space:]]+push([[:space:]]|\$)"
+push_re="(^|[;&|(]|[[:space:]])git(${opt})*[[:space:]]+push([[:space:];&|)]|\$)"
 [[ $cmd =~ $push_re ]] || exit 0
 
 dir=$(jq -r '.cwd // empty' <<<"$input")

@@ -15,9 +15,9 @@ Keep detail there, not in this file.
 - Verify a Lambda (from its folder): `npm run lint && npx tsc --noEmit -p . && npm run build`, plus `npx vitest run`
   where it has a `vitest.config.mts` (`npm test` is watch mode).
 - Repo root: `npm run prettier:ci`, `npm run knip` (unused code, `knip.jsonc`), `npm run jscpd` (copy-pasted code,
-  `.jscpd.json`). The `verify` skill's `.claude/skills/verify/verify.sh` picks the folders a staged change touches
-  (`--all-changes` adds unstaged ones) and runs all of these checks at once, in one call; Claude Code runs it before
-  each commit.
+  `.jscpd.json`), and `shellcheck` on the shell scripts (the globs are in `verify.sh`). The `verify` skill's
+  `.claude/skills/verify/verify.sh` picks the folders a staged change touches (`--all-changes` adds unstaged ones) and
+  runs all of these checks at once, in one call; Claude Code runs it before each commit.
 - Run a Lambda locally: `npm run invoke:dry` (needs `.env` from `.env.example`). Reads and fetches are real; writes are
   only logged. There is no staging database.
 - Size per dependency in a bundle:
@@ -26,13 +26,9 @@ Keep detail there, not in this file.
 - Worktrees in `.claude/worktrees/` have no `node_modules` and would resolve the main checkout's, whose workspace links
   point at the main checkout's Lambdas: run `npm ci` at the worktree's root first (the pre-push hook lints every
   Lambda). `.worktreeinclude` copies each Lambda's `.env` into a new worktree, so `invoke:dry` works there.
-- Cloud sessions (claude.ai/code): put Node 26 first on the `PATH` when `node -v` is older
-  (`npm i --prefix /tmp/node26 node@26`, then `/tmp/node26/node_modules/.bin`). A session with several repos attached
-  loads no repo hooks and lists only one repo's `verify` skill, so run this checkout's `.claude/skills/verify/verify.sh`
-  yourself, before each commit and push. GitHub's GraphQL is blocked there, so `gh pr create`, `view`, `checks`, `edit`
-  and `merge` and `gh issue view` fail with a 403 (`gh pr diff` and `gh run` work): use
-  `gh api repos/osrs-tracker/osrs-tracker-aws/pulls` and `…/commits/<sha>/check-runs`. There is no AWS access: hand
-  deploys, `infra/snapshot.sh` and live checks to the user.
+- Work on this repo in a session started in its checkout on `local-server` (Remote Control from a project thread), not
+  in a cloud thread: a project's cloud threads never apply `.claude/settings.json` (hooks, permissions, env), however
+  many repos are attached ([docs](https://code.claude.com/docs/en/claude-projects.md)).
 
 ## Hard rules
 
@@ -70,8 +66,8 @@ Keep detail there, not in this file.
 - `DATA-MODEL.md`: a pointer to osrs-tracker-api's copy (osrs-tracker/osrs-tracker-api#205).
 - `.github/workflows/main.yml`: on pushes to `main` and on PRs, CI checks only the Lambda folders changed (all of them
   when `.github/`, `lambda/shared/`, `lambda/tsconfig.lambda.json`, `package.json` or `package-lock.json` changes), and
-  always runs the root checks (Prettier, knip, jscpd) and the Markdown link check (lychee); its `CI` job is a required
-  check, with `zizmor.yml`'s `zizmor` (audits the workflows; `.github/zizmor.yml` says what it allows).
+  always runs the root checks (Prettier, knip, jscpd, ShellCheck) and the Markdown link check (lychee); its `CI` job is
+  a required check, with `zizmor.yml`'s `zizmor` (audits the workflows; `.github/zizmor.yml` says what it allows).
   `.github/actions/setup-deps` caches the workspace's `node_modules` (the root's, plus any a Lambda gets of its own) by
   the root `package-lock.json`.
 - `.claude/agents/conventions-reviewer.md` reviews diffs against the skill and this file;
