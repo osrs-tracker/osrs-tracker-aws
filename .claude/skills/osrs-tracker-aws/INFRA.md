@@ -189,8 +189,8 @@ The topic has two subscriptions:
   changes, such as a new alarm's first `OK`.
 - The maintainer's email, filtered to alarm-to-discord's own alarm (filter policy on `AlarmName`, scope `MessageBody`):
   every other alarm arrives once, in Discord, and a broken alarm-to-discord still reaches someone. A Discord error
-  response (a revoked webhook, rate limiting) fails the run like an unreachable Discord, so Lambda retries it and then
-  that email goes out.
+  response (a revoked webhook, rate limiting) fails the run like an unreachable Discord: Lambda retries it, and that
+  email goes out from the first failure on, also when a retry gets through.
 
 An error alarm means: read that function's latest log stream (a Discord alert for the same run may say more). Test one
 with `aws cloudwatch set-alarm-state --alarm-name <alarm> --state-value ALARM --state-reason test` (the maintainer runs
