@@ -5,6 +5,17 @@ own `CHANGELOG.md`, which moved with them to
 [osrs-tracker-packages](https://github.com/osrs-tracker/osrs-tracker-packages) on 2026-10-18. Housekeeping (tooling, CI)
 is logged on purpose, because sessions read this as the repo's history; doc-only changes are not.
 
+## 2026-12-23
+
+- alarm-to-discord fails its run when Discord answers an alarm with an error (HTTP 429, 5xx, a revoked webhook), so
+  Lambda retries it up to twice, and the failed run raises its own alarm, which also goes out by email. Until now the
+  error was only logged and the run succeeded: the alarm was lost, since CloudWatch notifies once per state change and
+  the email subscription is filtered to alarm-to-discord's own alarm. The shared `discordAlert` now rejects on a non-2xx
+  response. For queue-players that makes a lost alert a failed run, which its errors alarm reports (it has no retries);
+  process-players and record-player-count use `discordAlertNeverRejects` and still only log it. Not deployed yet.
+- queue-players and process-players share one `chunk` helper (`lambda/shared/src/array.utils.ts`) instead of a copy
+  each.
+
 ## 2026-12-02
 
 - process-players no longer sends the `No players were updated` Discord alert when every fetch in a requeued event

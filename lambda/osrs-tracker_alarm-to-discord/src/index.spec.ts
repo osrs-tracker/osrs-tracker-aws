@@ -93,6 +93,13 @@ describe('handler', () => {
     await expect(handler(snsEvent(JSON.stringify(alarm)), context)).rejects.toThrow('fetch failed');
   });
 
+  it('rejects when Discord refuses the alert, so Lambda retries it', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 429 }));
+
+    await expect(handler(snsEvent(JSON.stringify(alarm)), context)).rejects.toThrow('HTTP 429');
+    expect(console.info).not.toHaveBeenCalledWith(expect.stringContaining('Posted'));
+  });
+
   it('only logs the alert with DRY_RUN', async () => {
     dryRun.on = true;
 

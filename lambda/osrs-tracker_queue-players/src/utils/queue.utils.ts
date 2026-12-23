@@ -1,3 +1,4 @@
+import { chunk } from '@lambda/shared/array.utils';
 import { PlayerScrapeMessageBody, PlayerSubscription } from '@osrs-tracker/models';
 
 /** The scraping offset to queue at `date`'s UTC hour, -12 to 11: hours 0 to 11 queue 0 to 11, hours 12 to 23 -12 to -1. */
@@ -25,16 +26,9 @@ export function scrapeEvents(
   size: number,
 ): PlayerScrapeMessageBody[] {
   return [...Map.groupBy(subscriptions, ({ table }) => table)].flatMap(([table, players]) =>
-    chunks(
+    chunk(
       players.map(({ username }) => username),
       size,
     ).map((usernames) => ({ usernames, scrapingOffset, ...(table && { table }) })),
   );
-}
-
-/** Splits `items` into arrays of `size` items, the last one shorter. Node has no array chunking built in yet. */
-export function chunks<T>(items: T[], size: number): T[][] {
-  const result: T[][] = [];
-  for (let i = 0; i < items.length; i += size) result.push(items.slice(i, i + size));
-  return result;
 }

@@ -36,9 +36,9 @@ export interface DiscordAlertOptions {
 
 /**
  * Sends a red Discord alert to `webhookUrl`, linking to this invocation's logs and the function's monitoring tab (see
- * `options` for an alert about another function). A non-2xx response (e.g. a revoked webhook) is logged, not thrown; a
- * failed or timed-out (5 s) request rejects. A description over Discord's limit is truncated. Code that must not throw,
- * such as process-players after its send, uses `discordAlertNeverRejects` instead.
+ * `options` for an alert about another function). Rejects when the alert didn't arrive: a non-2xx response (a revoked
+ * webhook, rate limiting) or a failed or timed-out (5 s) request. A description over Discord's limit is truncated. Code
+ * that must not throw, such as process-players after its send, uses `discordAlertNeverRejects` instead.
  */
 export async function discordAlert(
   webhookUrl: string,
@@ -77,7 +77,7 @@ export async function discordAlert(
 
   if (DRY_RUN) return logDryRun('send Discord alert', message);
 
-  // fetch resolves on 4xx/5xx too (e.g. a revoked webhook), so check the status or the alert is lost without a trace
+  // fetch resolves on 4xx/5xx too (e.g. a revoked webhook), so without this check a lost alert's run looks fine
   const response = await fetch(webhookUrl, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'user-agent': USER_AGENT },
@@ -86,10 +86,10 @@ export async function discordAlert(
     // would then be retried by Lambda after its send, scraping and requeueing the event a second time)
     signal: AbortSignal.timeout(5_000),
   });
-  if (!response.ok) console.error(`Failed to send Discord alert: HTTP ${response.status}`);
+  if (!response.ok) throw new Error(`Discord refused the alert "${title}": HTTP ${response.status}`);
 }
 
-/** `discordAlert` that never rejects: a failed request is only logged. */
+/** `discordAlert` that never rejects: an alert that didn't arrive is only logged. */
 export async function discordAlertNeverRejects(
   webhookUrl: string,
   title: string,

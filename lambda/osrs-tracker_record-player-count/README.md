@@ -11,13 +11,15 @@ osrs-tracker/osrs-tracker-api#205 on. Details in osrs-tracker-api's
 [DATA-MODEL.md](https://github.com/osrs-tracker/osrs-tracker-api/blob/main/DATA-MODEL.md).
 
 The world list is an undocumented big-endian binary format; its client and parser (`fetchWorldList`, `parseWorldList`)
-live in `@osrs-tracker/hiscores`, which osrs-tracker-api uses for its live count, and are tested there on a response
-captured on 2026-10-13. The Lambda fetches Jagex itself, not through the API, so recording doesn't depend on the API.
-Its total is slightly below the "people playing" on oldschool.runescape.com, which likely also counts the lobby.
+live in `@osrs-tracker/hiscores`, which osrs-tracker-api uses for its live count, and are tested there on responses
+captured on 2026-10-13 and 2026-11-19 (with Hardcore Worlds). The Lambda fetches Jagex itself, not through the API, so
+recording doesn't depend on the API. Its total is slightly below the "people playing" on oldschool.runescape.com, which
+likely also counts the lobby.
 
 When the request fails, the response doesn't parse (the format changed), it has 0 worlds or 0 players, or the queue
 doesn't take the message, nothing is recorded: it reports on Discord (`Player count not recorded`) and fails the run.
-Async retries are off, so each failed run alerts once and its sample stays missed.
+Async retries are off, so its sample stays missed. The function's errors alarm posts to Discord too, and again when it
+recovers.
 
 Environment (validated at cold start by `src/env.ts` with `lambda/shared/src/env.ts`, which names any missing or invalid
 variable): `SCRAPE_RESULTS_QUEUE_URL`, `WEBHOOK_URL`. Optional: `DRY_RUN`.
