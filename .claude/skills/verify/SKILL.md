@@ -27,7 +27,7 @@ It then runs every check at once, never stopping at a failure:
 
 1. Repo root, each as its own check: `npm run prettier:ci`, `npm run knip` (unused files, exports and dependencies;
    `knip.jsonc`) and `npm run jscpd` (copy-pasted code in `lambda/`, specs left out; fails over 1% duplicated lines,
-   `.jscpd.json`)
+   `.jscpd.json`), and `shellcheck` on the shell scripts, skipped where it isn't installed (CI runs it)
 2. Each touched Lambda, from its folder, each as its own check:
    1. `npm run lint`
    2. `npx tsc --noEmit -p .` (the esbuild build doesn't type-check; this also checks the shared files it imports)

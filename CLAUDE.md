@@ -26,6 +26,13 @@ Keep detail there, not in this file.
 - Worktrees in `.claude/worktrees/` have no `node_modules` and would resolve the main checkout's, whose workspace links
   point at the main checkout's Lambdas: run `npm ci` at the worktree's root first (the pre-push hook lints every
   Lambda). `.worktreeinclude` copies each Lambda's `.env` into a new worktree, so `invoke:dry` works there.
+- Cloud sessions (claude.ai/code): put Node 26 first on the `PATH` when `node -v` is older
+  (`npm i --prefix /tmp/node26 node@26`, then `/tmp/node26/node_modules/.bin`). A session with several repos attached
+  loads no repo hooks and lists only one repo's `verify` skill, so run this checkout's `.claude/skills/verify/verify.sh`
+  yourself, before each commit and push. GitHub's GraphQL is blocked there, so `gh pr create`, `view`, `checks`, `edit`
+  and `merge` and `gh issue view` fail with a 403 (`gh pr diff` and `gh run` work): use
+  `gh api repos/osrs-tracker/osrs-tracker-aws/pulls` and `…/commits/<sha>/check-runs`. There is no AWS access: hand
+  deploys, `infra/snapshot.sh` and live checks to the user.
 
 ## Hard rules
 

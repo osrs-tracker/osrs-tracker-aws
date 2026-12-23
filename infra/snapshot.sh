@@ -8,6 +8,7 @@
 # header for the upstream, such as a credential, would live): only their names, taken with JMESPath inside the CLI. It
 # is written only when no `arn:`, 12-digit number, AWS endpoint host, or API or integration ID it read made it into the
 # output.
+# shellcheck disable=SC2016 # the backticks in single quotes are JMESPath literals, not command substitutions
 set -euo pipefail
 
 export AWS_PROFILE=${AWS_PROFILE:-claude} AWS_REGION=eu-central-1 AWS_DEFAULT_REGION=eu-central-1 AWS_PAGER=''

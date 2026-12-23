@@ -12,7 +12,7 @@ Each job is a small AWS Lambda function in [`lambda/`](lambda):
 | [queue‑players](lambda/osrs-tracker_queue-players)             | Hourly              | Finds the tracked players whose daily snapshot is due at that hour and hands them to process-players.                                                                                                                                     |
 | [process‑players](lambda/osrs-tracker_process-players)         | After queue‑players | Fetches the player's current hiscores and hands them to the ingester, which saves them as a new daily snapshot. Failures are retried, and persistent ones are reported on Discord. Players off the hiscores for 7 days stop being queued. |
 | [record‑player‑count](lambda/osrs-tracker_record-player-count) | Every 10 minutes    | Counts how many players are online, from Jagex's world list, and hands the count to the ingester, which stores it and each day's averages. Reports on Discord when the list can't be read.                                                |
-| [alarm‑to‑discord](lambda/osrs-tracker_alarm-to-discord)       | On an alarm         | Posts the CloudWatch alarm on any job's errors (a failed run, a timeout, a bad configuration) to Discord, and again when it recovers. The alarms also go out by email.                                                                    |
+| [alarm‑to‑discord](lambda/osrs-tracker_alarm-to-discord)       | On an alarm         | Posts every CloudWatch alarm (a job's errors, the queues, the hiscore proxy's traffic) to Discord, and again when it recovers. Only its own alarm goes out by email.                                                                      |
 
 ## Shared packages
 

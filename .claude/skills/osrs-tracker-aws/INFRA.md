@@ -48,8 +48,8 @@ throttling: a CloudWatch alarm on its request count stands in (see "CloudWatch a
   | record-player-count | 30 s    | 256 MB | 0: a missed sample stays missed, and a retry would send the same alert again                                                                                  |
 
 - queue-players invokes process-players asynchronously (`InvocationType: 'Event'`), one event
-  `{ usernames, scrapingOffset }` per `PLAYERS_PER_EVENT` players. Lambda's own event queue holds the events: nothing
-  polls, and an SQS trigger's empty receives are gone (#161).
+  `{ usernames, scrapingOffset, table? }` (`table` only for Hardcore Worlds players) per `PLAYERS_PER_EVENT` players.
+  Lambda's own event queue holds the events: nothing polls, and an SQS trigger's empty receives are gone (#161).
 - process-players has **reserved concurrency 10**, to spare the hiscore proxy and Jagex's hiscores bursts; don't drop
   it. It's the only overall limit on how fast process-players calls Jagex, at a peak of about 5.3 requests a second.
   Jagex publishes no limit and there's no data above that, so going higher needs its own measurements (#181). Events
@@ -93,7 +93,7 @@ Set up for roadmap #162 (MongoDB moves to fremen-server) in #163. queue-players 
     timeout.
   - SSE-SQS, so no `kms:Decrypt` is needed.
 - `osrs-tracker_scrape-results-dead.fifo` takes a result after 10 receives and keeps it 14 days.
-- `osrs-tracker_subscriptions` (DynamoDB) is who to scrape: one item per player, `{ username, scrapingOffsets }`
+- `osrs-tracker_subscriptions` (DynamoDB) is who to scrape: one item per player, `{ username, scrapingOffsets, table? }`
   (`scrapingOffsets` is a Number Set). It's a copy of MongoDB that queue-players reads (#164), so scraping goes on while
   the cluster is down; the ingester rewrites it every 15 minutes (osrs-tracker/osrs-tracker-api#204).
   - Provisioned 5 RCU and 5 WCU, inside the always-free 25 and 25 (no other tables in the account).
@@ -173,11 +173,11 @@ apply those results.
 
 `osrs-tracker_hiscore-proxy-requests` watches the hiscore proxy instead (#138): its `AWS/ApiGateway` `Count` on the
 `$default` stage, 1,500 or more in 5 minutes (sum, missing data not breaching), also on the topic, going into `ALARM`
-and back to `OK`. Its busiest 5 minutes are about 500, every night around 00:00 UTC, and process-players alone can't
-pass about 750 (5 at a time, 2 s apart). The proxy has no limit of its own on purpose: a limit is shared by every
-caller, so a flood would get process-players' requests refused too. This alarm means someone may be using the proxy as a
-relay. Check the API's `Count`; if it's abuse, follow #138's plan (a secret route for process-players and
-osrs-tracker-api, then a limit on `/rs` only).
+and back to `OK`. Its busiest 5 minutes are about 500, every night around 00:00 UTC, and process-players alone could
+reach 1,500 only by keeping all 10 invocations busy for the whole 5 minutes (each fetches a player every 2 s). The proxy
+has no limit of its own on purpose: a limit is shared by every caller, so a flood would get process-players' requests
+refused too. This alarm means someone may be using the proxy as a relay. Check the API's `Count`; if it's abuse, follow
+#138's plan (a secret route for process-players and osrs-tracker-api, then a limit on `/rs` only).
 
 The topic has two subscriptions:
 

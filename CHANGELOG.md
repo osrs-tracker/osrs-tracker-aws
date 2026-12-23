@@ -5,6 +5,17 @@ own `CHANGELOG.md`, which moved with them to
 [osrs-tracker-packages](https://github.com/osrs-tracker/osrs-tracker-packages) on 2026-10-18. Housekeeping (tooling, CI)
 is logged on purpose, because sessions read this as the repo's history; doc-only changes are not.
 
+## 2026-12-23
+
+- CI no longer keeps running for a pull request's older push: a newer push cancels the older run. Every job also has a
+  time limit (5 to 30 minutes), where a hung one could run for GitHub's default of 6 hours. Pushes to `main` still all
+  finish.
+- Claude Code's pre-push hook no longer blocks a push to another repo made from a session in this one
+  (`git -C <path> push`). It ran this repo's npm scripts there, which don't exist, and reported that as a lint failure.
+  It now hands over to the other repo's own hook, as osrs-tracker-web's does, and leaves a repo without one alone.
+- CI and `verify.sh` run ShellCheck on the shell scripts (Claude Code's hooks and skill scripts, `infra/snapshot.sh`),
+  as osrs-tracker-web does.
+
 ## 2026-12-02
 
 - process-players no longer sends the `No players were updated` Discord alert when every fetch in a requeued event

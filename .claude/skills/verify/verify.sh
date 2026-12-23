@@ -29,6 +29,12 @@ add prettier . 'npm run prettier:ci'
 # Whole-workspace checks, as CI's root job: every change can add an unused export or a copy of another Lambda's code
 add knip . 'npm run knip'
 add jscpd . 'npm run jscpd'
+# A system binary, not an npm package: where it isn't installed, only CI runs it
+if command -v shellcheck >/dev/null; then
+  add shellcheck . 'shellcheck infra/*.sh .claude/hooks/*.sh .claude/skills/*/*.sh'
+else
+  echo 'skipped shellcheck: not installed, so only CI runs it'
+fi
 
 for lambda in "${lambdas[@]}"; do
   # every Lambda bundles lambda/shared, extends lambda/tsconfig.lambda.json and installs from the root workspace, as in
