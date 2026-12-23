@@ -23,7 +23,7 @@ is logged on purpose, because sessions read this as the repo's history; doc-only
   It now hands over to the other repo's own hook, as osrs-tracker-web's does, and leaves a repo without one alone. It
   also checks a push followed directly by `;`, `&`, `|` or `)`, such as `(git push)`, which it skipped.
 - CI and `verify.sh` run ShellCheck on the shell scripts (Claude Code's hooks and skill scripts, `infra/snapshot.sh`),
-  as osrs-tracker-web does.
+  as osrs-tracker-web does. Where it isn't installed, `verify.sh`'s summary says it was skipped.
 - `verify.sh` also installs dependencies when an earlier install didn't finish, or when `node_modules` holds only a
   tool's cache, and shows npm's errors when the install fails.
 

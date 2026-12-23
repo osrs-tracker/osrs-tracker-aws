@@ -174,10 +174,10 @@ apply those results.
 `osrs-tracker_hiscore-proxy-requests` watches the hiscore proxy instead (#138): its `AWS/ApiGateway` `Count` on the
 `$default` stage, 1,500 or more in 5 minutes (sum, missing data not breaching), also on the topic, going into `ALARM`
 and back to `OK`. Its busiest 5 minutes are about 500, every night around 00:00 UTC, and process-players alone could
-reach 1,500 only by keeping all 10 invocations busy for the whole 5 minutes (each fetches a player every 2 s). The proxy
-has no limit of its own on purpose: a limit is shared by every caller, so a flood would get process-players' requests
-refused too. This alarm means someone may be using the proxy as a relay. Check the API's `Count`; if it's abuse, follow
-#138's plan (a secret route for process-players and osrs-tracker-api, then a limit on `/rs` only).
+reach 1,500 only by keeping all 10 invocations busy for the whole 5 minutes (about 5.3 requests a second, see above).
+The proxy has no limit of its own on purpose: a limit is shared by every caller, so a flood would get process-players'
+requests refused too. This alarm means someone may be using the proxy as a relay. Check the API's `Count`; if it's
+abuse, follow #138's plan (a secret route for process-players and osrs-tracker-api, then a limit on `/rs` only).
 
 The topic has two subscriptions:
 

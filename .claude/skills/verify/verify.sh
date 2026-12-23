@@ -22,7 +22,7 @@ if [ "${1:-}" = --all-changes ]; then
 fi
 
 # Each check: a name, the folder it runs in and its command
-names=() dirs=() commands=()
+names=() dirs=() commands=() summary=()
 add() { names+=("$1") dirs+=("$2") commands+=("$3"); }
 
 add prettier . 'npm run prettier:ci'
@@ -33,7 +33,7 @@ add jscpd . 'npm run jscpd'
 if command -v shellcheck >/dev/null; then
   add shellcheck . 'shellcheck infra/*.sh .claude/hooks/*.sh .claude/skills/*/*.sh'
 else
-  echo 'skipped shellcheck: not installed, so only CI runs it'
+  summary+=('skipped shellcheck: not installed, so only CI runs it')
 fi
 
 for lambda in "${lambdas[@]}"; do
@@ -67,7 +67,6 @@ for i in "${!names[@]}"; do
 done
 wait
 
-summary=()
 failed=0
 for i in "${!names[@]}"; do
   read -r code secs <"$out/$i.status"

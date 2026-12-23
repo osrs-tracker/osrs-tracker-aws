@@ -73,7 +73,7 @@ Keep detail there, not in this file.
 - `.claude/agents/conventions-reviewer.md` reviews diffs against the skill and this file;
   `.claude/hooks/read-only-bash.sh` keeps it to git, gh and grep reads. `.claude/settings.json` runs Prettier on every
   file Claude edits, and `.claude/hooks/pre-push-check.sh` blocks `git push` (also `git -C <path> push`) when Prettier
-  or a Lambda's lint fails in the checkout being pushed.
+  or a Lambda's lint fails in the checkout being pushed; a push of another repo is left to that repo's own hook.
 - AWS (eu-central-1, console-managed, no IaC): Lambda logs are kept 7 days, so a longer Logs Insights range silently
   returns only 7. `infra/snapshot.sh` writes the live settings (names and values, no IDs) to `infra/aws-settings.json`
   with read-only calls (AWS CLI and jq); rerun it after every infra change and commit the diff. Prettier ignores the

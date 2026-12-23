@@ -39,7 +39,8 @@ It then runs every check at once, never stopping at a failure:
 Never run `npm test`: it's watch mode in every Lambda.
 
 It prints each failed check's log (the last 60 lines of a long one, with the full log's path), then a `passed`/`FAILED`
-line per check with its folder, command and seconds, and exits 1 when any failed.
+line per check with its folder, command and seconds, and exits 1 when any failed. A missing ShellCheck gets a `skipped`
+line with the reason.
 
 ## Report
 
