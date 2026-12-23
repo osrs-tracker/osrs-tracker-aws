@@ -79,11 +79,12 @@ describe('discordAlert', () => {
     expect(sentEmbed().description).toBe('x'.repeat(4096));
   });
 
-  it('logs a non-2xx response instead of rejecting', async () => {
+  it('rejects on a non-2xx response, without the webhook URL', async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 404 }));
 
-    await expect(discordAlert(WEBHOOK_URL, 'Title', 'Description', context)).resolves.toBeUndefined();
-    expect(console.error).toHaveBeenCalledWith('Failed to send Discord alert: HTTP 404');
+    await expect(discordAlert(WEBHOOK_URL, 'Title', 'Description', context)).rejects.toThrow(
+      /^Discord refused the alert "Title": HTTP 404$/,
+    );
   });
 
   it('rejects when the request fails', async () => {
@@ -109,6 +110,16 @@ describe('discordAlert', () => {
 });
 
 describe('discordAlertNeverRejects', () => {
+  it('logs a non-2xx response instead of rejecting', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 429 }));
+
+    await expect(discordAlertNeverRejects(WEBHOOK_URL, 'Title', 'Description', context)).resolves.toBeUndefined();
+    expect(console.error).toHaveBeenCalledWith(
+      'Failed to send Discord alert',
+      expect.objectContaining({ message: 'Discord refused the alert "Title": HTTP 429' }),
+    );
+  });
+
   it('logs a failed request instead of rejecting', async () => {
     const error = new TypeError('fetch failed');
     fetchMock.mockRejectedValue(error);

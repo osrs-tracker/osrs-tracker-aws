@@ -8,7 +8,8 @@ logCommit();
 
 /**
  * Posts the CloudWatch alarms of the SNS topic `osrs-tracker-alerts` to Discord. Throws when a message isn't an alarm or
- * Discord can't be reached, so Lambda retries the invocation; the topic's email subscription gets every alarm anyway.
+ * Discord can't be reached or refuses the alert, so Lambda retries the invocation, and its errors alarm reaches the
+ * topic's email subscription, which gets only that alarm.
  */
 export const handler = async (event: SNSEvent, context: Context) => {
   for (const record of event.Records) {

@@ -5,6 +5,14 @@ own `CHANGELOG.md`, which moved with them to
 [osrs-tracker-packages](https://github.com/osrs-tracker/osrs-tracker-packages) on 2026-10-18. Housekeeping (tooling, CI)
 is logged on purpose, because sessions read this as the repo's history; doc-only changes are not.
 
+## 2026-12-23
+
+- `discordAlert` throws when Discord answers with an error (a revoked webhook, rate limiting) instead of only logging
+  it. alarm-to-discord's run succeeded then, so Lambda didn't retry it and its errors alarm, the only one that also goes
+  to email, stayed quiet: a revoked webhook silenced every alarm. queue-players' run now fails too when its alert is
+  refused, after it queued the players, and isn't retried. process-players and record-player-count still only log it.
+  Not deployed yet.
+
 ## 2026-12-02
 
 - process-players no longer sends the `No players were updated` Discord alert when every fetch in a requeued event
