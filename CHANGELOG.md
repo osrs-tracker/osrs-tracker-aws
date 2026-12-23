@@ -17,6 +17,11 @@ is logged on purpose, because sessions read this as the repo's history; doc-only
 - queue-players and process-players share one `chunk` helper (`lambda/shared/src/array.utils.ts`) instead of a copy
   each. Live in queue-players since version 28 (commit a975537); process-players isn't redeployed for it, since its code
   does the same.
+- process-players retries a player when the hiscores answer without a usable Overall (`@osrs-tracker/hiscores` 6.2.1,
+  with `@osrs-tracker/models` 3.7.0). It used to store that answer as a normal entry, which readers of the hiscores
+  can't use. The retry is the usual one, up to 3 times, and the player isn't counted as missing from the hiscores. The
+  log also names the cause of a network error, and says so when a connection drops halfway through an answer. The other
+  Lambdas do the same as before, so they aren't redeployed (osrs-tracker/osrs-tracker-aws#202).
 - CI no longer keeps running for a pull request's older push: a newer push cancels the older run. Every job also has a
   time limit (5 to 15 minutes), where a hung one could run for GitHub's default of 6 hours. Pushes to `main` still all
   finish.
