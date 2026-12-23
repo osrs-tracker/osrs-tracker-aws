@@ -12,9 +12,11 @@ is logged on purpose, because sessions read this as the repo's history; doc-only
   error was only logged and the run succeeded: the alarm was lost, since CloudWatch notifies once per state change and
   the email subscription is filtered to alarm-to-discord's own alarm. The shared `discordAlert` now rejects on a non-2xx
   response. For queue-players that makes a lost alert a failed run, which its errors alarm reports (it has no retries);
-  process-players and record-player-count use `discordAlertNeverRejects` and still only log it. Not deployed yet.
+  process-players and record-player-count use `discordAlertNeverRejects` and still only log it. Deployed as version 3 of
+  alarm-to-discord and version 28 of queue-players, both commit a975537.
 - queue-players and process-players share one `chunk` helper (`lambda/shared/src/array.utils.ts`) instead of a copy
-  each.
+  each. Live in queue-players since version 28 (commit a975537); process-players isn't redeployed for it, since its code
+  does the same.
 - CI no longer keeps running for a pull request's older push: a newer push cancels the older run. Every job also has a
   time limit (5 to 15 minutes), where a hung one could run for GitHub's default of 6 hours. Pushes to `main` still all
   finish.
