@@ -83,7 +83,7 @@ describe('discordAlert', () => {
     fetchMock.mockResolvedValue(new Response(null, { status }));
 
     await expect(discordAlert(WEBHOOK_URL, 'Title', 'Description', context)).rejects.toThrow(
-      `Discord didn't take the alert: HTTP ${status}`,
+      `Discord refused the alert "Title": HTTP ${status}`,
     );
   });
 
@@ -124,7 +124,7 @@ describe('discordAlertNeverRejects', () => {
     await expect(discordAlertNeverRejects(WEBHOOK_URL, 'Title', 'Description', context)).resolves.toBeUndefined();
     expect(console.error).toHaveBeenCalledWith(
       'Failed to send Discord alert',
-      new Error("Discord didn't take the alert: HTTP 429"),
+      new Error('Discord refused the alert "Title": HTTP 429'),
     );
   });
 });

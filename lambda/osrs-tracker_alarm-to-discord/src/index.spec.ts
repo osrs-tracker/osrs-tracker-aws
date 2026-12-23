@@ -93,7 +93,7 @@ describe('handler', () => {
     await expect(handler(snsEvent(JSON.stringify(alarm)), context)).rejects.toThrow('fetch failed');
   });
 
-  it.each([429, 503])('rejects when Discord answers HTTP %i, so Lambda retries it', async (status) => {
+  it.each([404, 429, 503])('rejects when Discord answers HTTP %i, so Lambda retries it', async (status) => {
     fetchMock.mockResolvedValue(new Response(null, { status }));
 
     await expect(handler(snsEvent(JSON.stringify(alarm)), context)).rejects.toThrow(`HTTP ${status}`);

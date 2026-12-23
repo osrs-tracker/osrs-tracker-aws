@@ -86,7 +86,7 @@ export async function discordAlert(
     // would then be retried by Lambda after its send, scraping and requeueing the event a second time)
     signal: AbortSignal.timeout(5_000),
   });
-  if (!response.ok) throw new Error(`Discord didn't take the alert: HTTP ${response.status}`);
+  if (!response.ok) throw new Error(`Discord refused the alert "${title}": HTTP ${response.status}`);
 }
 
 /** `discordAlert` that never rejects: an alert that didn't arrive is only logged. */
