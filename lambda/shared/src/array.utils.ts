@@ -1,4 +1,4 @@
-/** Splits an array into chunks of `size` elements; the last chunk holds the rest. Like lodash's, empty if `size < 1`. */
+/** Splits an array into chunks of `size` elements; the last chunk holds the rest. Empty if `size < 1`. */
 export function chunk<T>(array: T[], size: number): T[][] {
   const chunks: T[][] = [];
   if (!(size >= 1)) return chunks;

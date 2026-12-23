@@ -1,10 +1,10 @@
 import { LambdaClient } from '@aws-sdk/client-lambda';
 import { SQSClient } from '@aws-sdk/client-sqs';
 import type { Context } from 'aws-lambda';
+import { chunk } from '@lambda/shared/array.utils';
 import { invokeAsync } from '@lambda/shared/lambda.utils';
 import { sendScrapeResult } from '@lambda/shared/sqs.utils';
 import { env } from '../env';
-import { chunk } from './array.utils';
 import { discordAlert } from './discord-alert';
 import { ScrapedMessage, ScrapeEvent } from './scrape-message';
 

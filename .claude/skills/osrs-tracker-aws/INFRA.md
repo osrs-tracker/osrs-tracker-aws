@@ -42,7 +42,7 @@ throttling: a CloudWatch alarm on its request count stands in (see "CloudWatch a
 
   | Function            | Timeout | Memory | Async retries                                                                                                                                                 |
   | ------------------- | ------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | alarm-to-discord    | 10 s    | 256 MB | default (2): it throws when a message isn't an alarm or Discord can't be reached; a duplicate alert beats a lost one                                          |
+  | alarm-to-discord    | 10 s    | 256 MB | default (2): it throws when a message isn't an alarm or Discord didn't take it; a duplicate alert beats a lost one                                            |
   | process-players     | 60 s    | 256 MB | 2, max event age 1 h, on failure to `osrs-tracker_players-to-scrape-dead`: it throws only when there's nothing to send or the send fails. Never 0 (see below) |
   | queue-players       | 30 s    | 256 MB | 0: a retry after its first invoke would queue the hour's players again (a second snapshot that day)                                                           |
   | record-player-count | 30 s    | 256 MB | 0: a missed sample stays missed, and a retry would send the same alert again                                                                                  |
@@ -189,7 +189,8 @@ The topic has two subscriptions:
   changes, such as a new alarm's first `OK`.
 - The maintainer's email, filtered to alarm-to-discord's own alarm (filter policy on `AlarmName`, scope `MessageBody`):
   every other alarm arrives once, in Discord, and a broken alarm-to-discord still reaches someone. A Discord error
-  response (a revoked webhook, rate limiting) is only logged, so it raises no alarm.
+  response (a revoked webhook, rate limiting) fails the run like an unreachable Discord, so Lambda retries it and then
+  that email goes out.
 
 An error alarm means: read that function's latest log stream (a Discord alert for the same run may say more). Test one
 with `aws cloudwatch set-alarm-state --alarm-name <alarm> --state-value ALARM --state-reason test` (the maintainer runs

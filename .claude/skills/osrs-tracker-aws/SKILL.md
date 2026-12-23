@@ -45,10 +45,10 @@ repo-specific review rules go in `## Review rules`.
 - Create clients at module scope so warm invocations reuse them.
 - Code every Lambda needs lives once in `lambda/shared/` (the workspace package `@lambda/shared`, bundled into each
   Lambda), imported as `@lambda/shared/<module>`: `src/` holds `env.ts` (`sharedEnv`: `DRY_RUN`, validated at load;
-  `cleanLambdaEnv` adds the Lambda's own schema from its `src/env.ts`), `dry-run.utils.ts`, `lambda.utils.ts`
-  (`invokeAsync`: an async invoke that never rejects), `sqs.utils.ts` (`sendScrapeResult`: a send to the scrape results
-  queue, in the message's FIFO group, that rejects when SQS doesn't take it) and `discord-alert.ts` (the Lambda passes
-  its function name, queue or webhook URL; `discordAlertNeverRejects` for code that must not throw;
+  `cleanLambdaEnv` adds the Lambda's own schema from its `src/env.ts`), `array.utils.ts` (`chunk`), `dry-run.utils.ts`,
+  `lambda.utils.ts` (`invokeAsync`: an async invoke that never rejects), `sqs.utils.ts` (`sendScrapeResult`: a send to
+  the scrape results queue, in the message's FIFO group, that rejects when SQS doesn't take it) and `discord-alert.ts`
+  (the Lambda passes its function name, queue or webhook URL; `discordAlertNeverRejects` for code that must not throw;
   `options.functionName` for an alert about another function), `commit.ts` (`logCommit()`, called at module scope in
   every `src/index.ts`: logs the commit `esbuild.js` stamps into the bundle), `user-agent.ts` (`USER_AGENT`, sent with
   every outgoing request: the OSRS Wiki asks for one; use it for any new fetch); `build/` holds `esbuild.js` and the

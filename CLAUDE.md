@@ -54,8 +54,8 @@ Keep detail there, not in this file.
   names (update it when either changes). Lambda `dist/` is not committed.
 - `package.json`: the workspace root (the Lambdas and `lambda/shared`) with every devDependency, the root Prettier
   scripts, and the one `package-lock.json`. Each Lambda's `package.json` holds its runtime dependencies and scripts.
-- `lambda/shared/`: code every Lambda bundles, the workspace package `@lambda/shared`: `src/` (`env.ts`,
-  `dry-run.utils.ts`, `lambda.utils.ts`, `sqs.utils.ts`, `discord-alert.ts`, `commit.ts`, `user-agent.ts` (the
+- `lambda/shared/`: code every Lambda bundles, the workspace package `@lambda/shared`: `src/` (`array.utils.ts`,
+  `env.ts`, `dry-run.utils.ts`, `lambda.utils.ts`, `sqs.utils.ts`, `discord-alert.ts`, `commit.ts`, `user-agent.ts` (the
   `User-Agent` every outgoing request sends); its `*.spec.ts` run from process-players' `vitest.config.mts`),
   `build/esbuild.js`, `build/invoke.js` and `.oxlintrc.json` (every Lambda's `lint` passes it with `-c`; oxlint, not
   ESLint, while the repo is on TypeScript 7, which typescript-eslint doesn't support as of 2026-10-18). A change there

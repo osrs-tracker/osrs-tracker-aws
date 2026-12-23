@@ -17,7 +17,8 @@ Its total is slightly below the "people playing" on oldschool.runescape.com, whi
 
 When the request fails, the response doesn't parse (the format changed), it has 0 worlds or 0 players, or the queue
 doesn't take the message, nothing is recorded: it reports on Discord (`Player count not recorded`) and fails the run.
-Async retries are off, so each failed run alerts once and its sample stays missed.
+Async retries are off, so its sample stays missed. The function's errors alarm posts to Discord too, and again when it
+recovers.
 
 Environment (validated at cold start by `src/env.ts` with `lambda/shared/src/env.ts`, which names any missing or invalid
 variable): `SCRAPE_RESULTS_QUEUE_URL`, `WEBHOOK_URL`. Optional: `DRY_RUN`.
