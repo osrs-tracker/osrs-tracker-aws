@@ -1,8 +1,9 @@
 ---
 name: verify
 description:
-  Runs osrs-tracker-aws's verify checks (prettier, knip, jscpd, lint, type check, build, tests) for the Lambdas a change
-  touches and reports each one's result. Use right before a commit, and whenever asked to verify the repo.
+  Runs osrs-tracker-aws's verify checks (prettier, knip, jscpd, ShellCheck, lint, type check, build, tests) for the
+  Lambdas a change touches and reports each one's result. Use right before a commit, and whenever asked to verify the
+  repo.
 ---
 
 # verify
@@ -21,13 +22,13 @@ Before a commit it checks what the staged files touch (`git diff --cached --name
 - always the repo root.
 
 A worktree has no `node_modules` of its own: the script first runs `npm ci` at the root (the repo is one npm workspace)
-when it lacks one.
+when it lacks one, or when an earlier install didn't finish.
 
 It then runs every check at once, never stopping at a failure:
 
 1. Repo root, each as its own check: `npm run prettier:ci`, `npm run knip` (unused files, exports and dependencies;
-   `knip.jsonc`) and `npm run jscpd` (copy-pasted code in `lambda/`, specs left out; fails over 1% duplicated lines,
-   `.jscpd.json`)
+   `knip.jsonc`), `npm run jscpd` (copy-pasted code in `lambda/`, specs left out; fails over 1% duplicated lines,
+   `.jscpd.json`), and `shellcheck` on the shell scripts, skipped where it isn't installed (CI runs it)
 2. Each touched Lambda, from its folder, each as its own check:
    1. `npm run lint`
    2. `npx tsc --noEmit -p .` (the esbuild build doesn't type-check; this also checks the shared files it imports)
@@ -38,7 +39,8 @@ It then runs every check at once, never stopping at a failure:
 Never run `npm test`: it's watch mode in every Lambda.
 
 It prints each failed check's log (the last 60 lines of a long one, with the full log's path), then a `passed`/`FAILED`
-line per check with its folder, command and seconds, and exits 1 when any failed.
+line per check with its folder, command and seconds, and exits 1 when any failed. A missing ShellCheck gets a `skipped`
+line with the reason.
 
 ## Report
 

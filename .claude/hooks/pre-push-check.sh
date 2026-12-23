@@ -10,7 +10,7 @@ input=$(cat)
 # --flags.
 cmd=$(jq -r '.tool_input.command // empty' <<<"$input")
 opt='[[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+|--[^[:space:]]+)'
-push_re="(^|[;&|(]|[[:space:]])git(${opt})*[[:space:]]+push([[:space:]]|\$)"
+push_re="(^|[;&|(]|[[:space:]])git(${opt})*[[:space:]]+push([[:space:];&|)]|\$)"
 [[ $cmd =~ $push_re ]] || exit 0
 
 dir=$(jq -r '.cwd // empty' <<<"$input")
@@ -32,6 +32,12 @@ if [ -n "$c" ]; then
 fi
 root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || exit 0
 cd "$root" || exit 0
+
+# Another repo has its own check with its own scripts: hand over to it, or leave its push alone when it has none. This
+# one's scripts don't exist there and would block the push. A worktree hands over to its own copy.
+own=$root/.claude/hooks/pre-push-check.sh
+[ -x "$own" ] || exit 0
+[ "$own" -ef "$0" ] || exec "$own" <<<"$input"
 
 if ! out=$({
   npm run -s prettier:ci || exit 1

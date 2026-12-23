@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Runs the verify checks for the Lambdas a change touches, plus the root Prettier, knip and jscpd checks, all at once
-# (none waits for or stops at another's failure). Then prints each failed check's log and a summary line per check.
-# Exits 1 when any check failed. Run from the checkout's root.
+# Runs the verify checks for the Lambdas a change touches, plus the root checks (Prettier, knip, jscpd, ShellCheck), all
+# at once (none waits for or stops at another's failure). Then prints each failed check's log and a summary line per
+# check. Exits 1 when any check failed. Run from the checkout's root.
 #
 #   verify.sh                 checks what `git diff --cached` touches (before a commit)
 #   verify.sh --all-changes   adds unstaged changes (verifying without a commit)
@@ -22,13 +22,19 @@ if [ "${1:-}" = --all-changes ]; then
 fi
 
 # Each check: a name, the folder it runs in and its command
-names=() dirs=() commands=()
+names=() dirs=() commands=() summary=()
 add() { names+=("$1") dirs+=("$2") commands+=("$3"); }
 
 add prettier . 'npm run prettier:ci'
 # Whole-workspace checks, as CI's root job: every change can add an unused export or a copy of another Lambda's code
 add knip . 'npm run knip'
 add jscpd . 'npm run jscpd'
+# A system binary, not an npm package: where it isn't installed, only CI runs it
+if command -v shellcheck >/dev/null; then
+  add shellcheck . 'shellcheck infra/*.sh .claude/hooks/*.sh .claude/skills/*/*.sh'
+else
+  summary+=('skipped shellcheck: not installed, so only CI runs it')
+fi
 
 for lambda in "${lambdas[@]}"; do
   # every Lambda bundles lambda/shared, extends lambda/tsconfig.lambda.json and installs from the root workspace, as in
@@ -43,10 +49,12 @@ for lambda in "${lambdas[@]}"; do
   fi
 done
 
-# A worktree has no node_modules of its own, and would otherwise resolve the main checkout's (with its workspace links)
-if [ ! -d node_modules ]; then
+# A worktree has no node_modules of its own, and would otherwise resolve the main checkout's (with its workspace links).
+# npm writes .package-lock.json at the end of an install, so this also installs after an interrupted one, or when the
+# folder holds only a tool's cache
+if [ ! -f node_modules/.package-lock.json ]; then
   echo "npm ci"
-  npm ci --no-audit --no-fund >/dev/null 2>&1 || { echo "npm ci failed"; exit 1; }
+  npm ci --no-audit --no-fund >/dev/null || { echo "npm ci failed"; exit 1; }
 fi
 
 out=$(mktemp -d)
@@ -59,7 +67,6 @@ for i in "${!names[@]}"; do
 done
 wait
 
-summary=()
 failed=0
 for i in "${!names[@]}"; do
   read -r code secs <"$out/$i.status"
