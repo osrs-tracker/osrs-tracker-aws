@@ -6,7 +6,8 @@ invokes process-players (`PROCESS_PLAYERS_FUNCTION`) asynchronously with their u
 `PLAYERS_PER_EVENT` usernames at a time: `{ usernames, scrapingOffset, table? }`. Each event holds one hiscore table's
 players, from the subscription's `table` (set only for Hardcore Worlds characters, `hiscore_oldschool_hardcore_mains`;
 left out for the main table). Events Lambda refuses are reported on Discord, and so is an empty table (nothing is queued
-then).
+then). When Discord doesn't take that alert, the run fails, which its errors alarm reports; async retries are off, so
+nothing is queued twice.
 
 The table is a copy of MongoDB's `players.scrapingOffsets`, written only by osrs-tracker-api's ingester every 15
 minutes, so scraping goes on while MongoDB is unreachable. queue-players only reads it and has no database access.

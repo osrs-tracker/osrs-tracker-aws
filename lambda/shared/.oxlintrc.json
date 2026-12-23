@@ -11,7 +11,7 @@
 // Formatting is Prettier's (the root .prettierrc.json): no rule here may overlap it. oxlint skips what .gitignore lists
 // (dist/, node_modules).
 {
-  "$schema": "../node_modules/oxlint/configuration_schema.json",
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
   "categories": {
     "correctness": "off"
   },

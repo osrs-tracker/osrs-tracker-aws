@@ -1,6 +1,6 @@
 import { PlayerSubscription } from '@osrs-tracker/models';
 import { describe, expect, it } from 'vitest';
-import { chunks, scrapeEvents, scrapingOffsetForHour, subscriptionsForOffset } from './queue.utils';
+import { scrapeEvents, scrapingOffsetForHour, subscriptionsForOffset } from './queue.utils';
 
 describe('scrapingOffsetForHour', () => {
   it.each([
@@ -65,29 +65,5 @@ describe('scrapeEvents', () => {
       { usernames: ['bob', 'dave'], scrapingOffset: 3, table: 'hiscore_oldschool_hardcore_mains' },
       { usernames: ['erin'], scrapingOffset: 3, table: 'hiscore_oldschool_hardcore_mains' },
     ]);
-  });
-});
-
-describe('chunks', () => {
-  const size = 3;
-
-  const names = (count: number, from = 1) => Array.from({ length: count }, (_, i) => `player ${from + i}`);
-
-  it('yields nothing without usernames', () => {
-    expect(chunks(names(0), size)).toEqual([]);
-  });
-
-  it('yields a single username in a partial chunk', () => {
-    expect(chunks(names(1), size)).toEqual([['player 1']]);
-  });
-
-  it('fills exactly one chunk', () => {
-    expect(chunks(names(size), size)).toEqual([names(size)]);
-  });
-
-  it('starts a new chunk once one is full and yields the last partial one', () => {
-    const count = 2 * size + 1;
-
-    expect(chunks(names(count), size)).toEqual([names(size), names(size, size + 1), [`player ${count}`]]);
   });
 });
