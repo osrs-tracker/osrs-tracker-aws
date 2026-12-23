@@ -77,7 +77,7 @@ export async function discordAlert(
 
   if (DRY_RUN) return logDryRun('send Discord alert', message);
 
-  // fetch resolves on 4xx/5xx too (e.g. a revoked webhook), so check the status or the alert is lost and its run looks fine
+  // fetch resolves on 4xx/5xx too (e.g. a revoked webhook), so without this check a lost alert's run looks fine
   const response = await fetch(webhookUrl, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'user-agent': USER_AGENT },

@@ -7,9 +7,9 @@ import { env } from './env';
 logCommit();
 
 /**
- * Posts the CloudWatch alarms of the SNS topic `osrs-tracker-alerts` to Discord. Throws when a message isn't an alarm or
- * Discord didn't take it, so Lambda retries the invocation: CloudWatch sends an alarm only once. The failed run raises
- * this Lambda's own alarm, the only one that also goes out by email.
+ * Posts the CloudWatch alarms of the SNS topic `osrs-tracker-alerts` to Discord. Throws when a message isn't an alarm
+ * or Discord didn't take it, so Lambda retries the invocation: CloudWatch sends an alarm only once. The failed run
+ * raises this Lambda's own alarm, the only one that also goes out by email.
  */
 export const handler = async (event: SNSEvent, context: Context) => {
   for (const record of event.Records) {

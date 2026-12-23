@@ -102,4 +102,14 @@ describe('handler', () => {
       context,
     );
   });
+
+  it("fails the run when an alert doesn't arrive, after invoking every event", async () => {
+    players(3, 'alice', 'bob', 'carol');
+    vi.mocked(invokeAsync).mockResolvedValueOnce(false);
+    vi.mocked(discordAlert).mockRejectedValue(new Error('HTTP 429'));
+
+    await expect(run()).rejects.toThrow('HTTP 429');
+
+    expect(invokeAsync).toHaveBeenCalledTimes(2);
+  });
 });

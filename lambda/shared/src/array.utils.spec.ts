@@ -6,11 +6,11 @@ describe('chunk', () => {
 
   const names = (count: number, from = 1) => Array.from({ length: count }, (_, i) => `player ${from + i}`);
 
-  it('yields nothing without usernames', () => {
+  it('yields nothing for an empty array', () => {
     expect(chunk(names(0), size)).toEqual([]);
   });
 
-  it('yields a single username in a partial chunk', () => {
+  it('yields a single element in a partial chunk', () => {
     expect(chunk(names(1), size)).toEqual([['player 1']]);
   });
 
