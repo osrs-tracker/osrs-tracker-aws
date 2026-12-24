@@ -332,10 +332,10 @@
       "architectures": [
         "arm64"
       ],
-      "asyncMaxEventAgeSeconds": "default (21600)",
+      "asyncMaxEventAgeSeconds": 3600,
       "asyncOnFailure": null,
       "asyncOnSuccess": null,
-      "asyncRetries": 0,
+      "asyncRetries": 2,
       "envVarNames": [
         "PLAYERS_PER_EVENT",
         "PROCESS_PLAYERS_FUNCTION",

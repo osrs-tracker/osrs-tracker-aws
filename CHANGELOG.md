@@ -13,7 +13,8 @@ is logged on purpose, because sessions read this as the repo's history; doc-only
   it fails when Lambda accepts none of the events, and once some are queued a `Failed to queue players` alert that
   Discord doesn't take is only logged (since yesterday it failed the run). Requests to DynamoDB and Lambda time out
   after 5 s and are tried twice, so a stalled one can't hold the run until its 30 s limit. The errors alarm still
-  reports the first failure, also when a retry recovers.
+  reports the first failure, also when a retry recovers. Deployed as version 29, commit 1b6baf8, and the retries turned
+  on right after; `infra/aws-settings.json` updated.
 
 ## 2026-12-23
 
