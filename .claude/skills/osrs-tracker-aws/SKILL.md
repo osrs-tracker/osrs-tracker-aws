@@ -61,7 +61,8 @@ repo-specific review rules go in `## Review rules`.
   new import, and bump its range with the Lambdas'.
 - Throw to fail a run (Lambda retries it per [INFRA.md](INFRA.md)'s async retries); use `discordAlert` for
   operator-visible failures. process-players throws only until its results are sent (nothing to send, or the send
-  failed): after the send, a retry would requeue its failed players a second time.
+  failed): after the send, a retry would requeue its failed players a second time. queue-players throws only while
+  nothing is queued: after its first accepted invoke, a retry would queue the hour's players twice.
 - process-players and record-player-count write nothing to MongoDB since #166, and no Lambda has MongoDB code or access
   since #168: the ingester in osrs-tracker-api applies their scrape results queue messages. Only the ingester counts
   404s, from the `notFound` usernames process-players sends: a 404/400 hiscore starts a date-based streak; after 7 days
