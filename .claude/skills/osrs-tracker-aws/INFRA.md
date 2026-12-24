@@ -53,9 +53,9 @@ throttling: a CloudWatch alarm on its request count stands in (see "CloudWatch a
 - queue-players' async retries (1 and then 2 minutes later, with the same event `time`, so the same offset) handle a
   failed scan and Lambda refusing every event; until 2026-12-24 they were off and such an hour was skipped. Once an
   event is queued it never throws, and its request timeouts (5 s, 2 attempts) end a run with stalled requests at about
-  25 s. Should a run still die after its first invoke, the retry queues the hour again: the players are scraped twice,
-  and the ingester's slot guard skips the second entry. Before rolling its code back to version 28 or older, which can
-  throw after queueing, set the retries to 0.
+  25 s. Should a run still die after its first invoke, or every invoke time out though Lambda took some, the retry
+  queues the hour again: the players are scraped twice, and the ingester's slot guard skips the second entry. Before
+  rolling its code back to version 28 or older, which can throw after queueing, set the retries to 0.
 - process-players has **reserved concurrency 10**, to spare the hiscore proxy and Jagex's hiscores bursts; don't drop
   it. It's the only overall limit on how fast process-players calls Jagex, at a peak of about 5.3 requests a second.
   Jagex publishes no limit and there's no data above that, so going higher needs its own measurements (#181). Events

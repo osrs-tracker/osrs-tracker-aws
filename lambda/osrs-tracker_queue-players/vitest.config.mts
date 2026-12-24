@@ -5,7 +5,7 @@ export default defineConfig({
     include: ['src/**/*.spec.ts'],
     environment: 'node',
     // read at import by src/env.ts and lambda/shared/src/env.ts. Specs never reach these: the handler spec mocks
-    // scanSubscriptions, invokeAsync and discordAlert
+    // scanSubscriptions, invokeAsync and the Discord alerts (or fetch)
     env: {
       DRY_RUN: 'false',
       PLAYERS_PER_EVENT: '2',

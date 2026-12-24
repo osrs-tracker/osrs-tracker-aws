@@ -12,8 +12,8 @@ import { env } from './env';
 logCommit();
 
 // The SDK has no request timeout by default. A stalled invoke would hold the run until Lambda's 30 s limit, and Lambda
-// would then retry it with events already queued. This keeps the scan and the invokes to about 10 s each and, with the
-// alert's 5 s, the run under the limit.
+// would then retry it with events already queued. This keeps the scan (one page) and the invokes to about 10 s each
+// and, with the alert's 5 s, the run under the limit.
 const clientConfig = {
   region: 'eu-central-1',
   maxAttempts: 2,
@@ -26,7 +26,8 @@ const dynamo = DynamoDBDocumentClient.from(new DynamoDBClient(clientConfig));
 
 /**
  * Queues the players due at the event's hour. Lambda retries a run that throws, so it throws only while nothing is
- * queued: a retry after that would queue the hour's players twice.
+ * queued: a retry after that would queue the hour's players twice. An invoke that timed out counts as refused, though
+ * Lambda may have queued it: the ingester skips the second entry of a player scraped twice, a skipped hour stays missed.
  */
 export const handler = async (event: ScheduledEvent, context: Context) => {
   const scrapingOffset = scrapingOffsetForHour(new Date(event.time));
