@@ -44,12 +44,18 @@ throttling: a CloudWatch alarm on its request count stands in (see "CloudWatch a
   | ------------------- | ------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
   | alarm-to-discord    | 10 s    | 256 MB | default (2): it throws when a message isn't an alarm or Discord didn't take it; a duplicate alert beats a lost one                                            |
   | process-players     | 60 s    | 256 MB | 2, max event age 1 h, on failure to `osrs-tracker_players-to-scrape-dead`: it throws only when there's nothing to send or the send fails. Never 0 (see below) |
-  | queue-players       | 30 s    | 256 MB | 0: a retry after its first invoke would queue the hour's players again (a second snapshot that day)                                                           |
+  | queue-players       | 30 s    | 256 MB | 2, max event age 1 h: it throws only while nothing is queued (see below)                                                                                      |
   | record-player-count | 30 s    | 256 MB | 0: a missed sample stays missed, and a retry would send the same alert again                                                                                  |
 
 - queue-players invokes process-players asynchronously (`InvocationType: 'Event'`), one event
   `{ usernames, scrapingOffset, table? }` (`table` only for Hardcore Worlds players) per `PLAYERS_PER_EVENT` players.
   Lambda's own event queue holds the events: nothing polls, and an SQS trigger's empty receives are gone (#161).
+- queue-players' async retries (1 and then 2 minutes later, with the same event `time`, so the same offset) handle a
+  failed scan and Lambda refusing every event; until 2026-12-24 they were off and such an hour was skipped. Once an
+  event is queued it never throws, and its request timeouts (5 s, 2 attempts) end a run with stalled requests at about
+  25 s. Should a run still die after its first invoke, the retry queues the hour again: the players are scraped twice,
+  and the ingester's slot guard skips the second entry. Before rolling its code back to version 28 or older, which can
+  throw after queueing, set the retries to 0.
 - process-players has **reserved concurrency 10**, to spare the hiscore proxy and Jagex's hiscores bursts; don't drop
   it. It's the only overall limit on how fast process-players calls Jagex, at a peak of about 5.3 requests a second.
   Jagex publishes no limit and there's no data above that, so going higher needs its own measurements (#181). Events
@@ -130,7 +136,7 @@ first (logs are kept 7 days).
 | Alert                                           | Means                                                                                                                                                                                                   | Do                                                                                                                        |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | queue-players `No subscriptions`                | `osrs-tracker_subscriptions` is empty, so nothing was queued this hour. The sync never empties it (its delete guard): someone emptied or replaced it.                                                   | Read the ingester's `Subscriptions` logs on the cluster; its next sync (every 15 minutes) refills the table from MongoDB. |
-| queue-players `Failed to queue players`         | Lambda refused async invokes of process-players: those players miss this hour's scrape.                                                                                                                 | Read the logged errors (throttling, permissions); they're scraped again the next day.                                     |
+| queue-players `Failed to queue players`         | Lambda refused some of the async invokes of process-players: those players miss this hour's scrape. When it refuses all of them the run fails instead, and Lambda retries it.                           | Read the logged errors (throttling, permissions); they're scraped again the next day.                                     |
 | process-players `Gave up retrying`              | These players' fetches failed in 4 runs in a row (requeued 3 times): they miss today.                                                                                                                   | Check the proxy and Jagex's hiscores for them. Nothing unless it repeats.                                                 |
 | process-players `Failed to queue retries`       | Lambda refused the retry events for failed players: they miss today.                                                                                                                                    | Read the logged errors.                                                                                                   |
 | record-player-count `Player count not recorded` | Jagex's world list failed, didn't parse (a format change) or had no worlds or players, or the results queue didn't take the sample: no sample for those 10 minutes. Repeats every run until it's fixed. | Read the error in the alert. A format change needs `parseWorldList` updated against a fresh response.                     |
@@ -145,6 +151,10 @@ breaching) that notifies the SNS topic `osrs-tracker-alerts` on going into `ALAR
 Discord alerts can't: an error before a handler runs (the env check at cold start), and a timeout or out-of-memory. The
 period matches the function's schedule (record-player-count 10 minutes, the others an hour), so the alarm stays in
 `ALARM` until a period passes without errors and notifies once per failure.
+
+queue-players' alarm goes off at the first failed run, also when one of Lambda's retries then queues the hour. Its log
+shows which: a later `RESULT:` line for that hour with `errors` below `eventsCreated` means the hour was queued. Without
+one, all three attempts failed and that hour's players miss the day.
 
 process-players' alarm is the exception, at sum ≥ 3 since 2026-12-02: one or two errors an hour are events that threw on
 hiscore 502s and that Lambda's retry then scraped (7 of the 10 hours with errors in the 30 days before), while an event

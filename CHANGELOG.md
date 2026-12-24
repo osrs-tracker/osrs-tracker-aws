@@ -5,6 +5,16 @@ own `CHANGELOG.md`, which moved with them to
 [osrs-tracker-packages](https://github.com/osrs-tracker/osrs-tracker-packages) on 2026-10-18. Housekeeping (tooling, CI)
 is logged on purpose, because sessions read this as the repo's history; doc-only changes are not.
 
+## 2026-12-24
+
+- queue-players can be retried when a run fails, so a failed table scan, or Lambda refusing every process-players event,
+  no longer skips that hour's players. Lambda's async retries for it go from 0 to 2 (1 and then 2 minutes later), with a
+  max event age of 1 hour. So that a retry never queues an hour twice, the run now throws only while nothing is queued:
+  it fails when Lambda accepts none of the events, and once some are queued a `Failed to queue players` alert that
+  Discord doesn't take is only logged (since yesterday it failed the run). Requests to DynamoDB and Lambda time out
+  after 5 s and are tried twice, so a stalled one can't hold the run until its 30 s limit. The errors alarm still
+  reports the first failure, also when a retry recovers.
+
 ## 2026-12-23
 
 - alarm-to-discord fails its run when Discord answers an alarm with an error (HTTP 429, 5xx, a revoked webhook), so

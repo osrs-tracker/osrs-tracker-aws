@@ -2,7 +2,7 @@ import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { LambdaClient } from '@aws-sdk/client-lambda';
 import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import type { Context, ScheduledEvent } from 'aws-lambda';
-import { discordAlert } from '@lambda/shared/discord-alert';
+import { discordAlert, discordAlertNeverRejects } from '@lambda/shared/discord-alert';
 import { invokeAsync } from '@lambda/shared/lambda.utils';
 import { logCommit } from '@lambda/shared/commit';
 import { scanSubscriptions } from './utils/subscriptions.utils';
@@ -11,10 +11,23 @@ import { env } from './env';
 
 logCommit();
 
-const lambdaClient = new LambdaClient({ region: 'eu-central-1' });
+// The SDK has no request timeout by default. A stalled invoke would hold the run until Lambda's 30 s limit, and Lambda
+// would then retry it with events already queued. This keeps the scan and the invokes to about 10 s each and, with the
+// alert's 5 s, the run under the limit.
+const clientConfig = {
+  region: 'eu-central-1',
+  maxAttempts: 2,
+  requestHandler: { requestTimeout: 5_000, throwOnRequestTimeout: true },
+};
 
-const dynamo = DynamoDBDocumentClient.from(new DynamoDBClient({ region: 'eu-central-1' }));
+const lambdaClient = new LambdaClient(clientConfig);
 
+const dynamo = DynamoDBDocumentClient.from(new DynamoDBClient(clientConfig));
+
+/**
+ * Queues the players due at the event's hour. Lambda retries a run that throws, so it throws only while nothing is
+ * queued: a retry after that would queue the hour's players twice.
+ */
 export const handler = async (event: ScheduledEvent, context: Context) => {
   const scrapingOffset = scrapingOffsetForHour(new Date(event.time));
 
@@ -47,7 +60,14 @@ export const handler = async (event: ScheduledEvent, context: Context) => {
     errors,
   });
 
-  if (errors) await discordAlert(env.WEBHOOK_URL, 'Failed to queue players', `Error count: ${errors}`, context);
+  if (errors && errors === invocations.length)
+    throw new Error(
+      `Lambda accepted none of the ${errors} ${env.PROCESS_PLAYERS_FUNCTION} events for offset ${scrapingOffset} (each error is logged above)`,
+    );
+
+  // events are queued from here on, so a lost alert must not fail the run
+  if (errors)
+    await discordAlertNeverRejects(env.WEBHOOK_URL, 'Failed to queue players', `Error count: ${errors}`, context);
 
   return context.logStreamName;
 };
